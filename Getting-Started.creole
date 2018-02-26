@@ -1,0 +1,27 @@
+
+= What is esgf-getCredentials? =
+
+A tool to retrieve user credentials from ESGF. It have one graphic interface and another command line interface. 
+
+= Getting started =
+
+== Pre-requisites==
+    JDK or OpenJDK 6 and upper versions
+
+== Download ==
+
+Download the jar -> downloadlastjarlink new` 
+
+Otherjarversionslink
+
+
+== Run it ==
+[[images/esgf_provider_ui_1.png|width=400px]][[images/esgf_provider_ui_2.png|width=400px]]
+
+Go to download folder:
+  * In Windows:
+  ** Open getESGFCredentials.jar
+  * Command-line interpreter:   
+{{{
+       java -jar getESGFCredentials.jar
+}}}
