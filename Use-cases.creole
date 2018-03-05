@@ -1,0 +1,132 @@
+
+In the next Use Cases some environment variables are going to be used to make the examples easy to follow.
+
+a) The path where the user's credentials and ESGF peers certificates will be retrieved
+{{{
+ESGF_HOME=.esg
+}}}
+b) The user's OpenId and password
+{{{
+OPENID=https://esgf-data.dkrz.de/esgf-idp/openid/testuser
+OPENID_PASS=userpassword
+}}}
+
+For convenience the user's credentials and trust certificates will be retrived in //**JKS**// and //**PEM**// formats:
+{{{
+java -jar getESGFCredentials.jar --openid $OPENID --password $OPENID_PASS --writeall --output $ESGF_HOME
+}}}
+
+Also, this URLs will be used:
+* A URL for HTTP file downloading
+{{{
+HTTP_URL=http://esgf.extra.cea.fr/thredds/fileServer/work_cmip5/output1/IPSL/IPSL-CM5A-LR/esmrcp85/6hr/atmos/6hrPlev/r1i1p1/v20120114/psl/psl_6hrPlev_IPSL-CM5A-LR_esmrcp85_r1i1p1_2056010103-2100123121.nc
+}}}
+
+* A URL for DODS/OPeNDAP access
+{{{
+DODS_URL=http://esgf.extra.cea.fr/thredds/dodsC/work_cmip5/output1/IPSL/IPSL-CM5A-LR/esmrcp85/6hr/atmos/6hrPlev/r1i1p1/v20120114/psl/psl_6hrPlev_IPSL-CM5A-LR_esmrcp85_r1i1p1_2056010103-2100123121.nc
+}}}
+
+== Aria2 ==
+
+[[Aria2|http://aria2.sourceforge.net ]] is a lightweight multi-protocol & multi-source command-line download utility. It supports HTTP/HTTPS, FTP, BitTorrent and Metalink. aria2 can be manipulated via built-in JSON-RPC and XML-RPC interfaces.
+=== File download ===
+{{{
+aria2c --private-key=$ESGF_HOME/credentials.pem --certificate=$ESGF_HOME/credentials.pem --check-certificate=true --ca-certificate=$ESGF_HOME/ca-certificates.pem $HTTP_URL
+}}}
+
+=== Retreaivng files from Metalink ===
+1. Get a metalink of ESGF Files
+ * Download this metalink file -> [raw-attachment:ta_6hrPlev_IPSL-CM5A-LR_esmrcp85_r1i1p1.metalink example_metalink]\\
+   ''For more info, ESGFToolsUI generates metalinks of ESGF files: https://meteo.unican.es/trac/wiki/ESGFToolsUI#ExporttoMetalink''
+
+2. Retrieve ESGF credentials in $HOME/.esg
+{{{
+java -jar getESGFCredentials.jar --openid <openid> --password <password> --credentials --cacertspem
+}}}
+
+3. Run aria2c with credentials and '''example_metalink'''
+{{{
+aria2c --private-key=$USER_HOME/.esg/credentials.pem --certificate=$HOME/.esg/credentials.pem --check-certificate=true --ca-certificate=$HOME/.esg/ca-certificates.pem ta_6hrPlev_IPSL-CM5A-LR_esmrcp85_r1i1p1.metalink
+}}}
+
+== Web browser ==
+
+In order to log in through the web browser you must transform the credentials.pem file to p12 format
+{{{
+openssl pkcs12 -export -out credentials.p12 -inkey credentials.pem -in credentials.pem
+}}}
+
+After that, add credentials.p12 in the certificates config panel.
+
+== cURL ==
+
+=== File download ===
+{{{
+curl --location --continue-at - --cookie curl-cookie --cert $ESGF_HOME/credentials.pem --cacert $ESGF_HOME/ca-certificates.pem -O $HTTP_URL
+}}}
+
+   * Explanation of cURL options:
+     * **-L** //(L/--location)// If the server reports that the requested page has a different location let curl attempt to reattempt the get on the new place
+     * **-C <offset>** //(-C/--continue-at)// to ontinue/Resume a previous file transfer at the given offset. "-C -" is used to tell curl to automatically find out where/how to resume the transfer.
+     * **--cookie-jar <cookie-name>** //(-c/--cookie-jar)// to write cookies (cookies are generated after esgf-orp)
+     * **--cookie <cookie-name>** //(-b/--cookie)// to load cookies from file
+     * **--cert <certfile>** //(-E/--cert)// to use the specified certificate file when getting a file with HTTPS. The certificate must be in PEM format. Certificate file must content user certificate and private key. 
+     * **--cacert <cacertfile>**  to use the specified certificate file to verify the peer. The file may contain multiple CA certificates. The certificate(s) must be in PEM format.
+     * **-O** //(-O/--remote-name)// to write output to a local file named like the remote file we get. You can use //(-o/--output <file-name> option)// to specify the name of the file.
+    
+== GNU Wget ==
+
+{{{
+wget --continue --certificate=$ESGF_HOME/credentials.pem --ca-certificate=$ESGF_HOME/ca-certificates.pem $HTTP_URL
+}}}
+== NetCDF-C ==
+
+The NetCDF-C libray from version 4.1 can be compiled with DAP support. Check with `nc-config` command if your NetCDF libray has been compiled with DAP support. See [https://www.unidata.ucar.edu/software/netcdf/docs/netcdf/DAP-Support.html].
+
+DAP access is based on [http://curl.haxx.se/libcurl/ libcurl] library. The configuration paramenters are based on a file named `.dodsrc` existing in the current working directory or user's home
+
+{{{
+echo -e " HTTP.SSL.VALIDATE=1 \n HTTP.SSL.CAPATH=$ESGF_HOME/certificates \n HTTP.SSL.CERTIFICATE=$ESGF_HOME/credentials.pem" > .dodsrc && ncdump -h $DODS_URL
+}}}
+
+== NetCDF-Java ==
+
+The NetCDF-Java library can use the credentials and trust store by defining JVM properties as command line arguments:
+{{{
+NCJ_PROP=-Dkeystore=$ESGF_HOME/keystore_jks.ks -Dkeystorepassword=changeit -Dtruststore=$ESGF_HOME/esg-truststore.ts -Dtruststorepassword=changeit
+}}}
+
+For more info visit [http://www.unidata.ucar.edu/software/thredds/current/netcdf-java]
+
+=== NCdumpW ===
+
+Dump DODS/OPeNDAP URL metadata:
+
+{{{
+java $NCJ_PROP -cp netcdf-java/toolsUI-4.3.jar ucar.nc2.NCdumpW $DODS_URL -cdl
+}}}
+
+=== ToolsUI ===
+
+Open a dataset (i.e. DODS/OPeNDAP) with NetCDF-Java's ToolsUI Java application:
+{{{
+java $NCJ -jar netcdf-java/toolsUI-4.3.jar $DODS_URL
+}}}
+
+== ESGF WGET Script (Linux) ==
+{{{
+java -jar getESGFCredentials.jar -o <openid> -p <password> --credentials --cacerts --cacertsjks
+}}}
+
+== ESGF WGET Script (cygwin) ==
+{{{
+java -jar getESGFCredentials.jar -o <openid> -p <password> --credentials --cacertspem --cacertsjks
+}}}
+
+== globus-url-copy ==
+{{{
+java -jar getESGFCredentials.jar --credentials --output <output> --openid <openid>
+globus-url-copy -cred <output>/credentials.pem gsiftp://data.meteo.unican.es:2811/<dataset> <destination>
+}}}
+
