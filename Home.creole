@@ -10,13 +10,13 @@ A tool to retrieve user credentials from ESGF. It have one graphic interface and
 
 == Download ==
 
-Download the jar -> downloadlastjarlink new` 
+Download the jar -> [[getESGFCredentials-0.1.4.jar | https://github.com/SantanderMetGroup/esgf-getcredentials/releases/download/esgf-getcredentialsv0.1.4/getESGFCredentials-0.1.4.jar]] :new:
 
 Otherjarversionslink
 
 
 == Run it ==
-[[images/esgf_provider_ui_1.png|width=400px]][[images/esgf_provider_ui_2.png|width=400px]]
+[[images/esgf_provider_ui_1.png|width=350px]][[images/esgf_provider_ui_2.png|width=350px]]
 
 Go to download folder:
   * In Windows:
