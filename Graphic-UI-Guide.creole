@@ -1,4 +1,4 @@
-= Graphic UI Guide =
+= Start the GUI =
 * Run it:
  ** Open getESGFCredentials.jar
 
