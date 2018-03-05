@@ -1,0 +1,28 @@
+
+**Command line help**
+{{{
+$ java -jar getESGFCredentials.jar --help
+}}}
+
+**Basic usage** 
+{{{
+esgf-getcredentials --openid <openid> [other options]
+}}}
+
+**Summary of options**:
+||**-o <openid>**\\**--openid <openid>**||OpenID endpoint from where myproxy information can be gathered||
+||**-p <password>**\\**--password <password>**||OpenID passphrase||
+||**--output <path>**||Path of folder where the retrieved certificates will be stored[default: $USER_HOME/.esg]||
+||**-w --writeall**||Generate all credentials files. The files generated are the same files generated with opts: --credentials --cacertspem --cacertsjks --cacerts --jkskeystore --jcekskeystore||
+||**-b** \\ **--bootstrap**||To bootstrapping certificates in myproxy service||
+||**--credentials**||Write user certificate and private key in pem format||
+||**--cacertspem**||Write trust CA certificates in pem format||
+||**--cacertsjks**||Write trust CA certificates in JKS keystore format||
+||**--cacerts**||Write trust CA certificates in a folder||
+||**--keystorejks**||Write JKS keystore file. This keystore contains certificate, certificate chain and private key of user. Passw: changeit (--keystorepassw to change it)||
+||**--keystorejceks**||Write JCEKS keystore file. This keystore contains certificate, certificate chain and private key of user. Passw: changeit (--keystorepassw to change it)||
+||**--keystorepassw <passphrase>**||Change password of user keystores that will be written||
+||**-d** \\ **--debug**||Turn debugging info on||
+||**-h** \\ **--help**||Show this screen||
+||**--version**||Show version||
+
